@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Background Remover — Eliminador de Fondos</title>
+    <meta name="description" content="Elimina y cambia el fondo de tus videos con inteligencia artificial. Herramienta local, rápida y gratuita.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Animated background -->
+    <div class="bg-animation">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 40 40" fill="none">
+                        <rect x="2" y="2" width="36" height="36" rx="8" stroke="url(#grad1)" stroke-width="3"/>
+                        <path d="M14 16L20 12L26 16V24L20 28L14 24V16Z" fill="url(#grad1)"/>
+                        <circle cx="20" cy="20" r="4" fill="#0a0a1a"/>
+                        <defs>
+                            <linearGradient id="grad1" x1="0" y1="0" x2="40" y2="40">
+                                <stop stop-color="#6366f1"/>
+                                <stop offset="1" stop-color="#a855f7"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <h1>BG Remover</h1>
+                    <span class="logo-subtitle">Video Background AI</span>
+                </div>
+            </div>
+            <div class="header-badge">
+                <span class="badge-dot"></span>
+                <span>Procesamiento Local</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Step 1: Upload -->
+        <section id="upload-section" class="section active">
+            <div class="section-header">
+                <div class="step-indicator">
+                    <span class="step-number">1</span>
+                    <div class="step-info">
+                        <h2>Sube tu video</h2>
+                        <p>Arrastra o selecciona el video al que deseas remover el fondo</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="upload-zone" id="drop-zone">
+                <div class="upload-zone-content">
+                    <div class="upload-icon">
+                        <svg viewBox="0 0 64 64" fill="none">
+                            <path d="M32 8L16 24H26V40H38V24H48L32 8Z" fill="url(#upGrad)" opacity="0.8"/>
+                            <rect x="8" y="44" width="48" height="4" rx="2" fill="url(#upGrad)" opacity="0.4"/>
+                            <rect x="12" y="52" width="40" height="4" rx="2" fill="url(#upGrad)" opacity="0.2"/>
+                            <defs>
+                                <linearGradient id="upGrad" x1="8" y1="8" x2="56" y2="56">
+                                    <stop stop-color="#6366f1"/>
+                                    <stop offset="1" stop-color="#a855f7"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                    <h3>Arrastra tu video aquí</h3>
+                    <p>o haz clic para seleccionar</p>
+                    <div class="upload-formats">
+                        <span class="format-tag">MP4</span>
+                        <span class="format-tag">AVI</span>
+                        <span class="format-tag">MOV</span>
+                        <span class="format-tag">MKV</span>
+                        <span class="format-tag">WEBM</span>
+                    </div>
+                    <p class="upload-limit">Máximo 2 GB</p>
+                </div>
+                <!-- Upload Progress Overlay -->
+                <div class="upload-progress-overlay hidden" id="upload-progress-overlay">
+                    <div class="upload-progress-content">
+                        <div class="upload-progress-icon">
+                            <svg viewBox="0 0 48 48" width="48" height="48">
+                                <circle cx="24" cy="24" r="20" stroke="#1e1e3a" stroke-width="4" fill="none"/>
+                                <circle id="upload-progress-circle" cx="24" cy="24" r="20" stroke="url(#uplGrad)" stroke-width="4" fill="none"
+                                        stroke-dasharray="125.66" stroke-dashoffset="125.66" stroke-linecap="round"
+                                        transform="rotate(-90 24 24)"/>
+                                <defs>
+                                    <linearGradient id="uplGrad" x1="0" y1="0" x2="1" y2="1">
+                                        <stop stop-color="#6366f1"/>
+                                        <stop offset="1" stop-color="#a855f7"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <span class="upload-progress-percent" id="upload-progress-percent">0%</span>
+                        </div>
+                        <h3 id="upload-progress-title">Subiendo video...</h3>
+                        <p class="upload-progress-filename" id="upload-progress-filename"></p>
+                        <div class="upload-progress-bar-container">
+                            <div class="upload-progress-bar">
+                                <div class="upload-progress-bar-fill" id="upload-progress-bar-fill"></div>
+                            </div>
+                            <span class="upload-progress-size" id="upload-progress-size"></span>
+                        </div>
+                        <button class="btn btn-ghost upload-cancel-btn" id="upload-cancel-btn">Cancelar</button>
+                    </div>
+                </div>
+                <input type="file" id="video-input" accept="video/*" hidden>
+            </div>
+
+            <!-- Video Info (shown after upload) -->
+            <div id="video-info" class="video-info hidden">
+                <div class="info-card">
+                    <div class="info-icon">🎬</div>
+                    <div class="info-details">
+                        <span class="info-label">Archivo</span>
+                        <span class="info-value" id="info-name">-</span>
+                    </div>
+                </div>
+                <div class="info-card">
+                    <div class="info-icon">📐</div>
+                    <div class="info-details">
+                        <span class="info-label">Resolución</span>
+                        <span class="info-value" id="info-resolution">-</span>
+                    </div>
+                </div>
+                <div class="info-card">
+                    <div class="info-icon">⏱️</div>
+                    <div class="info-details">
+                        <span class="info-label">Duración</span>
+                        <span class="info-value" id="info-duration">-</span>
+                    </div>
+                </div>
+                <div class="info-card">
+                    <div class="info-icon">🎞️</div>
+                    <div class="info-details">
+                        <span class="info-label">FPS</span>
+                        <span class="info-value" id="info-fps">-</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 2: Configure -->
+        <section id="config-section" class="section hidden">
+            <div class="section-header">
+                <div class="step-indicator">
+                    <span class="step-number">2</span>
+                    <div class="step-info">
+                        <h2>Configura el fondo</h2>
+                        <p>Elige cómo quieres que se vea el fondo de tu video</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="config-layout">
+                <!-- Config Panel -->
+                <div class="config-panel">
+                    <!-- Background Mode -->
+                    <div class="config-group">
+                        <label class="config-label">Tipo de fondo</label>
+                        <div class="bg-mode-grid">
+                            <button class="bg-mode-btn active" data-mode="color" id="btn-mode-color">
+                                <div class="mode-icon" style="background: linear-gradient(135deg, #6366f1, #a855f7)"></div>
+                                <span>Color sólido</span>
+                            </button>
+                            <button class="bg-mode-btn" data-mode="image" id="btn-mode-image">
+                                <div class="mode-icon">🖼️</div>
+                                <span>Imagen</span>
+                            </button>
+                            <button class="bg-mode-btn" data-mode="blur" id="btn-mode-blur">
+                                <div class="mode-icon">🌫️</div>
+                                <span>Desenfoque</span>
+                            </button>
+                            <button class="bg-mode-btn" data-mode="transparent" id="btn-mode-transparent">
+                                <div class="mode-icon checkerboard"></div>
+                                <span>Transparente</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Color Options -->
+                    <div class="config-group" id="color-options">
+                        <label class="config-label">Color de fondo</label>
+                        <div class="color-presets">
+                            <button class="color-preset active" data-color="#00b140" style="background:#00b140" title="Verde croma"></button>
+                            <button class="color-preset" data-color="#000000" style="background:#000000" title="Negro"></button>
+                            <button class="color-preset" data-color="#ffffff" style="background:#ffffff; border: 2px solid #333" title="Blanco"></button>
+                            <button class="color-preset" data-color="#1a1a2e" style="background:#1a1a2e" title="Azul oscuro"></button>
+                            <button class="color-preset" data-color="#e74c3c" style="background:#e74c3c" title="Rojo"></button>
+                            <button class="color-preset" data-color="#2980b9" style="background:#2980b9" title="Azul"></button>
+                            <div class="color-custom">
+                                <input type="color" id="custom-color" value="#00b140">
+                                <span>Personalizado</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Image Upload Option -->
+                    <div class="config-group hidden" id="image-options">
+                        <label class="config-label">Imagen de fondo</label>
+                        <div class="bg-image-upload" id="bg-image-drop">
+                            <span>📁 Arrastra o selecciona una imagen</span>
+                            <input type="file" id="bg-image-input" accept="image/*" hidden>
+                        </div>
+                        <div id="bg-image-preview" class="bg-image-preview hidden">
+                            <img id="bg-image-thumb" alt="Fondo seleccionado">
+                            <button class="btn-remove-bg" id="btn-remove-bg">✕</button>
+                        </div>
+                    </div>
+
+                    <!-- Blur Options -->
+                    <div class="config-group hidden" id="blur-options">
+                        <label class="config-label">Intensidad del desenfoque</label>
+                        <div class="slider-group">
+                            <input type="range" id="blur-strength" min="5" max="51" step="2" value="21" class="slider">
+                            <span class="slider-value" id="blur-value">21</span>
+                        </div>
+                    </div>
+
+                    <!-- Advanced Settings -->
+                    <div class="config-group">
+                        <button class="btn-advanced" id="btn-advanced">
+                            <span>⚙️ Ajustes avanzados</span>
+                            <svg class="chevron" viewBox="0 0 24 24" width="20" height="20">
+                                <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" fill="none"/>
+                            </svg>
+                        </button>
+                        <div class="advanced-settings hidden" id="advanced-settings">
+                            <div class="setting-row">
+                                <label>Modelo de IA</label>
+                                <div class="model-select model-select-3">
+                                    <button class="model-btn" data-model="0" id="model-fast">
+                                        <span class="model-name">Rapido</span>
+                                        <span class="model-desc">MediaPipe general</span>
+                                    </button>
+                                    <button class="model-btn active" data-model="1" id="model-quality">
+                                        <span class="model-name">Calidad</span>
+                                        <span class="model-desc">MediaPipe paisaje</span>
+                                    </button>
+                                    <button class="model-btn model-ultra" data-model="2" id="model-ultra">
+                                        <span class="model-name">Ultra</span>
+                                        <span class="model-desc">U2-Net (mejor)</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="setting-row">
+                                <label>Expansion de mascara <span class="setting-hint">(+ incluye mas sujeto)</span></label>
+                                <div class="slider-group">
+                                    <input type="range" id="mask-expand" min="-20" max="30" step="1" value="5" class="slider">
+                                    <span class="slider-value" id="mask-expand-value">5</span>
+                                </div>
+                            </div>
+                            <div class="setting-row">
+                                <label>Difuminado de bordes</label>
+                                <div class="slider-group">
+                                    <input type="range" id="feather" min="0" max="31" step="2" value="5" class="slider">
+                                    <span class="slider-value" id="feather-value">5</span>
+                                </div>
+                            </div>
+                            <div class="setting-row">
+                                <label>Umbral de segmentacion</label>
+                                <div class="slider-group">
+                                    <input type="range" id="threshold" min="0.05" max="0.9" step="0.05" value="0.3" class="slider">
+                                    <span class="slider-value" id="threshold-value">0.30</span>
+                                </div>
+                            </div>
+                            <div class="setting-row">
+                                <label>Suavizado morfologico</label>
+                                <div class="slider-group">
+                                    <input type="range" id="edge-smooth" min="1" max="15" step="2" value="3" class="slider">
+                                    <span class="slider-value" id="edge-value">3</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" id="btn-preview">
+                            <span>👁️</span> Vista previa
+                        </button>
+                        <button class="btn btn-primary" id="btn-process">
+                            <span>🚀</span> Procesar video
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Preview Panel -->
+                <div class="preview-panel">
+                    <div class="preview-container">
+                        <div class="preview-tabs">
+                            <button class="preview-tab active" data-tab="original" id="tab-original">Original</button>
+                            <button class="preview-tab" data-tab="preview" id="tab-preview">Vista previa</button>
+                        </div>
+                        <div class="preview-viewport">
+                            <video id="original-video" class="preview-video" controls></video>
+                            <div id="preview-image-container" class="preview-image-container hidden">
+                                <img id="preview-image" alt="Vista previa del resultado">
+                                <div class="preview-loading hidden" id="preview-loading">
+                                    <div class="spinner"></div>
+                                    <span>Generando vista previa...</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="preview-scrubber">
+                            <label>Posición del frame:</label>
+                            <input type="range" id="frame-position" min="0" max="100" value="0" class="slider">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 3: Processing -->
+        <section id="processing-section" class="section hidden">
+            <div class="section-header">
+                <div class="step-indicator">
+                    <span class="step-number">3</span>
+                    <div class="step-info">
+                        <h2>Procesando video</h2>
+                        <p>La IA está analizando y procesando cada frame de tu video</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="processing-container">
+                <div class="processing-visual">
+                    <div class="processing-ring">
+                        <svg viewBox="0 0 200 200">
+                            <circle cx="100" cy="100" r="90" stroke="#1e1e3a" stroke-width="8" fill="none"/>
+                            <circle id="progress-ring" cx="100" cy="100" r="90" stroke="url(#progGrad)" stroke-width="8" fill="none"
+                                    stroke-dasharray="565.48" stroke-dashoffset="565.48" stroke-linecap="round"
+                                    transform="rotate(-90 100 100)"/>
+                            <defs>
+                                <linearGradient id="progGrad" x1="0" y1="0" x2="1" y2="1">
+                                    <stop stop-color="#6366f1"/>
+                                    <stop offset="1" stop-color="#a855f7"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="progress-text">
+                            <span class="progress-number" id="progress-number">0</span>
+                            <span class="progress-percent">%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="processing-info">
+                    <p class="processing-status" id="processing-status">Inicializando modelo de IA...</p>
+                    <div class="processing-bar">
+                        <div class="processing-bar-fill" id="processing-bar-fill"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 4: Result -->
+        <section id="result-section" class="section hidden">
+            <div class="section-header">
+                <div class="step-indicator">
+                    <span class="step-number completed">✓</span>
+                    <div class="step-info">
+                        <h2>¡Video procesado!</h2>
+                        <p>Tu video está listo. Revísalo y descárgalo</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-layout">
+                <div class="result-comparison">
+                    <div class="comparison-panel">
+                        <h3>Original</h3>
+                        <video id="result-original" class="result-video" controls></video>
+                    </div>
+                    <div class="comparison-divider">
+                        <div class="divider-icon">↔</div>
+                    </div>
+                    <div class="comparison-panel">
+                        <h3>Resultado</h3>
+                        <video id="result-processed" class="result-video" controls></video>
+                    </div>
+                </div>
+
+                <div class="result-actions">
+                    <button class="btn btn-primary btn-large" id="btn-download">
+                        <span>📥</span> Descargar video
+                    </button>
+                    <button class="btn btn-secondary" id="btn-new-video">
+                        <span>🔄</span> Procesar otro video
+                    </button>
+                    <button class="btn btn-ghost" id="btn-reprocess">
+                        <span>⚙️</span> Cambiar configuración
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden">
+        <span id="toast-message"></span>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
