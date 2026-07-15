@@ -67,6 +67,3 @@ Una vez que la terminal indique que está corriendo, abre tu navegador web y vis
 
 ---
 
-## 🔒 Privacidad y Seguridad
-
-Este proyecto incluye un archivo `.gitignore` configurado para asegurar que tus archivos personales como `/uploads`, `/outputs` y `/backgrounds` **no se suban al repositorio de Github**, manteniendo todos tus videos estrictamente en tu ordenador local.
